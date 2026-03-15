@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Maro90 Secure Terminal</title>
+    <style>
+        body { margin: 0; padding: 0; background-color: black; overflow: hidden; font-family: 'Courier New', Courier, monospace; color: #00FF00; }
+        canvas { display: block; position: absolute; top: 0; left: 0; z-index: 1; }
+        
+        /* تصميم الصناديق */
+        .box { 
+            position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); 
+            z-index: 2; text-align: center; background: rgba(0, 0, 0, 0.9); 
+            padding: 30px; border: 1px solid #00FF00; box-shadow: 0 0 20px #00FF00; 
+            border-radius: 8px; width: 85%; max-width: 450px; 
+        }
+
+        #mainContainer { display: none; } /* مخفي حتى الدخول */
+
+        input, textarea { 
+            width: 90%; background: #000; color: #00FF00; border: 1px solid #00FF00; 
+            padding: 12px; margin-bottom: 15px; font-family: monospace; outline: none; text-align: center;
+        }
+
+        button { 
+            background: #00FF00; color: black; border: none; padding: 12px; 
+            cursor: pointer; font-weight: bold; width: 95%; transition: 0.3s; 
+        }
+
+        button:hover { background: white; box-shadow: 0 0 10px white; }
+        #imagePreview img { max-width: 100%; max-height: 180px; margin-top: 15px; border: 1px solid #00FF00; }
+        .error { color: #ff0000; font-size: 14px; margin-bottom: 10px; display: none; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+<canvas id="matrix"></canvas>
+
+<!-- شاشة القفل -->
+<div class="box" id="loginBox">
+    <h2 style="letter-spacing: 3px;">SYSTEM ENCRYPTED</h2>
+    <p>ادخل مفتاح العبور للوصول:</p>
+    <div id="errorMessage" class="error">خطأ: كلمة المرور غير صالحة!</div>
+    <input type="password" id="passInput" placeholder="PASSWORD...">
+    <button onclick="checkPassword()">تحقق (VERIFY)</button>
+</div>
+
+<!-- الواجهة الرئيسية -->
+<div class="box" id="mainContainer">
+    <h2 style="color: #00FF00;">WELCOME ADMIN: MARO</h2>
+    <textarea id="textInput" placeholder="اكتب ملاحظاتك السرية هنا..."></textarea>
+    <p style="font-size: 12px;">رفع وثيقة/صورة:</p>
+    <input type="file" id="imageInput" accept="image/*">
+    <div id="imagePreview"></div>
+    <button style="margin-top:15px; background:transparent; color:#ff0000; border:1px solid #ff0000" onclick="location.reload()">خروج آمن (LOGOUT)</button>
+</div>
+
+<script>
+    // --- تأثير الماتريكس ---
+    const canvas = document.getElementById('matrix');
+    const ctx = canvas.getContext('2d');
+    canvas.width = window.innerWidth; canvas.height = window.innerHeight;
+    const alphabet = "01010101MARO90MARO90#@$%&*+-";
+    const fontSize = 16;
+    const drops = Array(Math.floor(canvas.width/fontSize)).fill(1);
+
+    function draw() {
+        ctx.fillStyle = "rgba(0, 0, 0, 0.05)";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.fillStyle = "#0F0"; ctx.font = fontSize + "px monospace";
+        for (let i = 0; i < drops.length; i++) {
+            const text = alphabet[Math.floor(Math.random() * alphabet.length)];
+            ctx.fillText(text, i * fontSize, drops[i] * fontSize);
+            if (drops[i] * fontSize > canvas.height && Math.random() > 0.975) drops[i] = 0;
+            drops[i]++;
+        }
+    }
+    setInterval(draw, 35);
+
+    // --- التحقق من كلمة السر ---
+    function checkPassword() {
+        const pass = document.getElementById('passInput').value;
+        const error = document.getElementById('errorMessage');
+        
+        if (pass === "maro90") { 
+            document.getElementById('loginBox').style.display = 'none';
+            document.getElementById('mainContainer').style.display = 'block';
+        } else {
+            error.style.display = 'block';
+            document.getElementById('passInput').value = "";
+        }
+    }
+
+    // --- معالجة الصورة ---
+    document.getElementById('imageInput').addEventListener('change', function() {
+        const reader = new FileReader();
+        reader.onload = e => document.getElementById('imagePreview').innerHTML = `<img src="${e.target.result}">`;
+        reader.readAsDataURL(this.files);
+    });
+
+    // تشغيل الدخول بـ Enter
+    document.getElementById('passInput').addEventListener("keyup", (e) => { if (e.key === "Enter") checkPassword(); });
+</script>
+
+</body>
+</html>
